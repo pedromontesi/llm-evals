@@ -2,6 +2,7 @@ name = "customer_support"
 dataset = "datasets/customer_support.jsonl"
 system_prompt = "prompts/system.txt"
 pass_threshold = 0.75
+repetitions = 3
 
 [[graders]]
 type = "llm_judge"

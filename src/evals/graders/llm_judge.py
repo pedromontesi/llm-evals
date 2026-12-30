@@ -16,7 +16,12 @@ class LlmJudgeGrader:
 
     async def grade(self, case: EvalCase, output: str) -> Grade:
         payload = json.dumps(
-            {"pergunta": case.input, "referencia": case.expected, "resposta": output},
+            {
+                "pergunta": case.input,
+                "referencia": case.reference,
+                "criterios": case.criteria,
+                "resposta": output,
+            },
             ensure_ascii=False,
         )
         verdict = self._parse(await self._judge.complete(self._prompt, payload))

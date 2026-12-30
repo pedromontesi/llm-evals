@@ -31,3 +31,18 @@ The fake provider always returns the same answer: it checks the wiring, not qual
 uv run ruff check . && uv run mypy src && uv run pytest
 ```
 Exit code 1 means the pass rate is below `pass_threshold`, so it can gate a pipeline.
+
+## Cases
+`reference` is the ideal answer; `criteria` are mandatory rules for the judge.
+
+## Repetitions
+Set `repetitions` in the suite or pass `--repetitions`. A case with mixed results is `FLAKY`.
+
+## Judge calibration
+```bash
+uv run evals calibrate suites/customer_support.toml datasets/customer_support.calibration.jsonl --provider openai
+```
+`human_passed` labels are the ground truth: review them before trusting the agreement.
+
+## Run metadata
+Each report stores models, repetitions, git commit and file fingerprints.

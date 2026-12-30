@@ -7,11 +7,11 @@ from evals.graders import GraderContext, register
 
 
 class ContainsGrader:
-    """Passes when the expected text appears in the output (case-insensitive)."""
+    """Passes when the reference text appears in the output (case-insensitive)."""
 
     async def grade(self, case: EvalCase, output: str) -> Grade:
-        passed = case.expected.casefold() in output.casefold()
-        reason = "" if passed else f"missing '{case.expected}'"
+        passed = case.reference.casefold() in output.casefold()
+        reason = "" if passed else f"missing '{case.reference}'"
         return Grade(grader="contains", score=float(passed), passed=passed, reason=reason)
 
 

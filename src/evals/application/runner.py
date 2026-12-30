@@ -17,7 +17,13 @@ class EvalRunner:
         self._limit = asyncio.Semaphore(concurrency)
 
     async def run(self, suite: Suite, system: str, cases: Sequence[EvalCase]) -> Report:
-        results = await asyncio.gather(*(self._run_case(system, case) for case in cases))
+        results = await asyncio.gather(
+            *(
+                self._run_case(system, case, attempt)
+                for case in cases
+                for attempt in range(1, suite.repetitions + 1)
+            )
+        )
         return Report(
             suite=suite.name,
             model=self._provider.name,
@@ -25,7 +31,7 @@ class EvalRunner:
             results=results,
         )
 
-    async def _run_case(self, system: str, case: EvalCase) -> CaseResult:
+    async def _run_case(self, system: str, case: EvalCase, attempt: int) -> CaseResult:
         async with self._limit:
             started = time.perf_counter()
             output = ""
@@ -35,6 +41,15 @@ class EvalRunner:
                 grades = [await grader.grade(case, output) for grader in self._graders]
             except Exception as error:  # one broken case must not abort the whole run
                 return CaseResult(
-                    case_id=case.id, output=output, error=f"{type(error).__name__}: {error}"
+                    case_id=case.id,
+                    attempt=attempt,
+                    output=output,
+                    error=f"{type(error).__name__}: {error}",
                 )
-            return CaseResult(case_id=case.id, output=output, grades=grades, latency_ms=latency)
+            return CaseResult(
+                case_id=case.id,
+                attempt=attempt,
+                output=output,
+                grades=grades,
+                latency_ms=latency,
+            )

@@ -3,7 +3,7 @@
 import tomllib
 from pathlib import Path
 
-from evals.domain.models import EvalCase, Suite
+from evals.domain.models import CalibrationSample, EvalCase, Suite
 
 
 def load_suite(path: Path) -> Suite:
@@ -17,3 +17,8 @@ def load_cases(path: Path) -> list[EvalCase]:
     if len({case.id for case in cases}) != len(cases):
         raise ValueError(f"Duplicate case ids in {path}")
     return cases
+
+
+def load_samples(path: Path) -> list[CalibrationSample]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [CalibrationSample.model_validate_json(line) for line in lines if line.strip()]
